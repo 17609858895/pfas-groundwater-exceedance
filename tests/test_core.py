@@ -67,5 +67,18 @@ class CoreChecks(unittest.TestCase):
             self.assertGreater(path.stat().st_size,1000)
         plt.close(fig)
 
+    def test_location_shift_recovers_intercept_slope(self):
+        shift=importlib.import_module('17_location_shift')
+        rng=np.random.default_rng(11); n=4000; scale=0.8
+        mu=rng.normal(size=n)
+        lnC=mu+scale*rng.logistic(size=n)
+        s=1/(1+np.exp(-(mu-0.2)))
+        z=shift.logit(s); thr=np.exp(np.linspace(-1,1.5,6))
+        est=np.array([shift.fit(z,(lnC>=np.log(c)).astype(int)) for c in thr])
+        (a0,a1),r2=shift.line(np.log(thr),est[:,0])
+        self.assertAlmostEqual(a1,-1/scale,delta=0.15)
+        self.assertGreater(r2,0.98)
+        self.assertLess(np.ptp(est[:,1]),0.25)
+
 
 if __name__=='__main__': unittest.main()

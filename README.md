@@ -1,6 +1,6 @@
 # Concentration-specific PFAS exceedance in U.S. groundwater
 
-Core analysis code for *National mapping of concentration-specific PFAS exceedance in U.S. groundwater*.
+Core analysis code for *Occurrence maps rank, concentrations calibrate: national PFAS benchmark exceedance in U.S. groundwater*.
 
 The repository contains the well-level analysis, censored-concentration learners, nested comparisons, threshold-coherent ensemble, adjusted-association analyses, national prediction, and public-water-system evaluation. It includes the quantitative figure builders. Raw data, fitted models, result arrays, manuscript files, and the decorative workflow illustration are not included.
 
@@ -48,6 +48,8 @@ python run.py --stage rasters
 python run.py --stage maps-censored external-censored
 python run.py --stage maps-coherent external-coherent
 python run.py --stage interpretation comparison
+python run.py --stage recalibration location-shift
+python run.py --stage threshold-maps single-index shift-external
 python run.py --stage figures
 ```
 
@@ -56,6 +58,18 @@ Nested model comparisons and full national grids are computationally intensive. 
 `run.py --list` maps stage names to their script entry points. Individual benchmark scripts also accept target names such as `Q_reg`, `PFOA`, `PFOS`, and `sum_det`; the ensemble script additionally supports its documented target/split specification. Results are written under `results/` and `tables/`, and figures under `figures/`.
 
 The original `07_national_maps.py` is retained as the slower full-grid censored-ensemble engine. The stage runner instead uses `07b_national_maps_fast.py` for both ensembles, with separate `maps_sl2`/`maps` and `_sl2`/unsuffixed summaries. Each map run regenerates its own maps to avoid reusing the other ensemble's surface. The external script accepts matching map-directory and output-suffix arguments. These portability adaptations are described in [docs/adaptations.md](docs/adaptations.md).
+
+## Ranking and probability scale
+
+Five stages separate the spatial ranking carried by an occurrence score from the benchmark-specific probability scale:
+
+- `recalibration` (`14_occurrence_recalibration.py`): occurrence classifiers fitted to the published binary response are recalibrated at every concentration threshold on the outer folds of the ensemble comparison (`results/occ_recal_*`).
+- `location-shift` (`17_location_shift.py`): network-grouped out-of-fold occurrence scores are calibrated at 10–15 thresholds per target, and the calibration intercepts and slopes are related to the logarithm of the threshold with network-cluster bootstrap intervals (`results/location_shift_*`).
+- `threshold-maps` (`15_threshold_hotspots.py`): the coherent ensemble refitted to all wells is evaluated at five quotient thresholds on every second row and column of the public-depth grid, with rank correlations, top-decile overlap and the upper-decile quotient (`results/maps/threshold_*`, `results/threshold_*`). The fitted model is cached in `results/models/` with `cloudpickle`.
+- `single-index` (`16_single_index_external.py`): an occurrence classifier refitted to all wells is mapped nationally and calibrated to `Q >= 1` with well concentrations only; the `evaluate` step scores it with the UCMR 5 cohort (`results/single_index_*`).
+- `shift-external` (`18_shift_external.py`): the `Q >= 1` well calibration is shifted along the threshold axis and evaluated against UCMR 5 outcomes at `Q >= 1`, `2.5` and `5`, with direct well calibration and the coherent-ensemble lattice for comparison (`results/shift_external*`).
+
+Run `recalibration` after `ensembles`, `threshold-maps` after `rasters`, and the two external stages after `external-coherent`, `external-censored` and `threshold-maps`.
 
 ## Outcome and interpretation boundaries
 
@@ -72,6 +86,6 @@ The original `07_national_maps.py` is retained as the slower full-grid censored-
 
 ## Figures and licensing
 
-The portable plotting helpers contain the project palette and all required local style functions. No user-specific skill installation or absolute path is needed. Quantitative figure data come from the analyses above. Figure 1's decorative image is replaced by a simple vector workflow; this does not change its data panels. No manuscript-authoring scripts, private contact details, external-library code copies, model pickles, or generated figures are distributed.
+The portable plotting helpers contain the project palette and all required local style functions. The figure builders follow the layout of the initial release; the panels added to the article's Figures 2, 6 and 8 plot the CSV outputs of the stages listed under *Ranking and probability scale*. No user-specific skill installation or absolute path is needed. Quantitative figure data come from the analyses above. Figure 1's decorative image is replaced by a simple vector workflow; this does not change its data panels. No manuscript-authoring scripts, private contact details, external-library code copies, model pickles, or generated figures are distributed.
 
 The MIT license applies to this repository's code/documentation only. Cite the original USGS, EPA, Census, and scientific sources and follow their terms for downloaded data. No third-party data are relicensed by this repository.

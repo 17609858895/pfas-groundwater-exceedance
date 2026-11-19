@@ -19,6 +19,11 @@ STAGES={
  'external-coherent':[['10_ucmr5_validation.py']],
  'interpretation':[['08_interpretation.py']],
  'comparison':[['13_deployment_comparison.py']],
+ 'recalibration':[['14_occurrence_recalibration.py']],
+ 'location-shift':[['17_location_shift.py']],
+ 'threshold-maps':[['15_threshold_hotspots.py']],
+ 'single-index':[['16_single_index_external.py','maps'],['16_single_index_external.py','evaluate']],
+ 'shift-external':[['18_shift_external.py','calib'],['18_shift_external.py','evaluate']],
  'figures':[['generate_paper_figures.py']],
 }
 

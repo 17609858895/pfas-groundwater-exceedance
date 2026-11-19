@@ -13,3 +13,4 @@ matplotlib==3.9.2
 lifelines==0.30.3
 Pillow==10.4.0
 openpyxl==3.1.5
+cloudpickle==3.0.0
