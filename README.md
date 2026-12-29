@@ -1,6 +1,6 @@
 # Concentration-specific PFAS exceedance in U.S. groundwater
 
-Core analysis code for *Occurrence maps rank, concentrations calibrate: national PFAS benchmark exceedance in U.S. groundwater*.
+Core analysis code for *Detection maps rank but overstate exceedance of PFAS drinking-water benchmarks in U.S. groundwater*.
 
 The repository contains the well-level analysis, censored-concentration learners, nested comparisons, threshold-coherent ensemble, adjusted-association analyses, national prediction, and public-water-system evaluation. It includes the quantitative figure builders. Raw data, fitted models, result arrays, manuscript files, and the decorative workflow illustration are not included.
 
